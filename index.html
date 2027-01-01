@@ -190,6 +190,14 @@
             #student-svg { max-height: 36rem; }
             #choices-container > * { zoom: 1.6; }
         }
+        #stage-bg { background: #81D4FA; }
+        #stage-decorations > g { transform-box: fill-box; }
+        #student-svg { max-height: 11.5rem; }
+        @media (min-width: 640px) { #student-svg { max-height: 16rem; } }
+        @media (min-width: 900px) and (orientation: portrait) { #student-svg { max-height: 30rem; } }
+        #hint-toast { right: 0 !important; }
+        @media (orientation: landscape) { #student-svg { max-height: min(12rem, 24dvh); } }
+        #fact-modal > div, #result-screen > div, #start-screen > div { max-height: calc(100dvh - 2rem); overflow-y: auto; }
     </style>
 </head>
 <body class="w-screen h-screen flex flex-col justify-between overflow-hidden">
@@ -220,7 +228,7 @@
             </defs>
 
             <!-- Langit -->
-            <rect width="1000" height="700" fill="url(#skyGrad)"/>
+            <rect x="-3000" width="7000" height="700" fill="url(#skyGrad)"/>
 
             <!-- Awan Kartun Bergerak -->
             <g fill="#FFFFFF" opacity="0.88" class="cloud-1">
@@ -329,10 +337,10 @@
                 </g>
 
                 <!-- Hiasan 7: Spanduk Pesta "PESTA BUDAYA" di Atas Atap -->
-                <g id="deco-7" class="hidden">
+                <g id="deco-7" class="hidden"><g transform="translate(0,-215)">
                     <path d="M310,275 L690,275 L680,318 L320,318 Z" fill="#FFF8E1" stroke="#5D4037" stroke-width="4" stroke-linejoin="round"/>
                     <text x="500" y="305" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#2E7D32">✨ PESTA BUDAYA PURWOREJO ✨</text>
-                </g>
+                </g></g>
 
                 <!-- Hiasan 8: Lampu Kelap-Kelip & Bintang Meriah -->
                 <g id="deco-8" class="hidden">
@@ -764,7 +772,7 @@
                 id: 'dawet',
                 name: 'Dawet Ireng',
                 riddle: 'Aku haus! Aku ingin minuman dengan cendol berwarna hitam. Minuman apa, ya?',
-                hint: 'Lihat mangkuk yang isinya butiran cendol berwarna hitam!',
+                hint: 'Lihat gelas yang isinya butiran cendol berwarna hitam!',
                 fact: 'Dawet ireng adalah minuman khas Purworejo (Kecamatan Butuh). Warna hitamnya alami dari abu jerami bakar!',
                 decoId: 'deco-2',
                 choices: ['lompong', 'dawet', 'clorot']
@@ -850,6 +858,8 @@
         let musicEnabled = true;
         let attemptsOnLevel = 0;
         let isDragging = false;
+        let answered = false;
+        let sadTimer = null;
         let draggedCard = null;
         let startX = 0, startY = 0;
 
@@ -874,7 +884,7 @@
                     masterBgmGain.connect(audioCtx.destination);
                 }
             }
-            if (audioCtx && audioCtx.state === 'suspended') {
+            if (audioCtx && audioCtx.state !== 'running' && !document.hidden) {
                 audioCtx.resume().catch(() => {});
             }
             return audioCtx;
@@ -898,7 +908,7 @@
                     bgmAudioEl.loop = true;
                     bgmAudioEl.volume = musicEnabled ? 0.25 : 0;
                 }
-                bgmAudioEl.play().catch(() => {});
+                if (!document.hidden) bgmAudioEl.play().catch(() => {});
                 return;
             }
             const ctx = getAudioCtx();
@@ -1157,7 +1167,7 @@
                 audio.onerror = () => {
                     if (activeVoice === audio) stopVoice();
                 };
-                audio.play().catch(() => {
+                if (!document.hidden) audio.play().catch(() => {
                     if (activeVoice === audio) stopVoice();
                 });
             } catch (e) {
@@ -1284,6 +1294,8 @@
         function loadLevel() {
             const lvl = LEVELS[currentLevel];
             attemptsOnLevel = 0;
+            answered = false;
+            clearTimeout(sadTimer);
             document.getElementById('hud-level').textContent = currentLevel + 1;
             document.getElementById('hud-score').textContent = score;
             document.getElementById('riddle-text').textContent = lvl.riddle;
@@ -1298,6 +1310,7 @@
             container.innerHTML = '';
 
             // Acak urutan 3 pilihan
+            requestAnimationFrame(fitStage);
             const shuffled = [...lvl.choices].sort(() => Math.random() - 0.5);
 
             shuffled.forEach(choiceId => {
@@ -1319,7 +1332,7 @@
 
         function attachDragEvents(card) {
             card.addEventListener('pointerdown', (e) => {
-                if (isDragging) return;
+                if (isDragging || answered) return;
                 isDragging = true;
                 draggedCard = card;
                 card.setPointerCapture(e.pointerId);
@@ -1339,7 +1352,7 @@
                 lookAtPoint(e.clientX, e.clientY);
 
                 const dropzone = document.getElementById('character-dropzone');
-                if (isOverDropzone(e.clientX, e.clientY, dropzone)) {
+                if (isOverDropzone(e.clientX, e.clientY, document.getElementById('student-svg'))) {
                     dropzone.classList.add('drop-highlight');
                 } else {
                     dropzone.classList.remove('drop-highlight');
@@ -1355,7 +1368,7 @@
                 dropzone.classList.remove('drop-highlight');
                 playSfx('drop');
 
-                if (isOverDropzone(e.clientX, e.clientY, dropzone)) {
+                if (isOverDropzone(e.clientX, e.clientY, document.getElementById('student-svg'))) {
                     checkAnswer(card.dataset.choice, card);
                 } else {
                     returnCard(card);
@@ -1387,6 +1400,10 @@
             const lvl = LEVELS[currentLevel];
             if (choiceId === lvl.id) {
                 // JAWABAN BENAR
+                answered = true;
+                clearTimeout(sadTimer);
+                document.getElementById('hint-toast').classList.add('hidden');
+                document.querySelector('#fact-modal button').textContent = currentLevel === LEVELS.length - 1 ? 'Lihat Hasil 🏆' : 'Lanjut ke Level Berikutnya ➡️';
                 if (currentLevel === 1) {
                     playSfx('drink');
                     setExpression('chew');
@@ -1446,9 +1463,8 @@
                 const hint = document.getElementById('hint-toast');
                 hint.textContent = '💡 ' + lvl.hint;
                 hint.classList.remove('hidden');
-                setTimeout(() => {
-                    setExpression('neutral');
-                }, 1200);
+                clearTimeout(sadTimer);
+                sadTimer = setTimeout(() => setExpression('neutral'), 1200);
             }
         }
 
@@ -1467,6 +1483,55 @@
                 loadLevel();
             }
         }
+
+        // Jeda semua suara saat browser ditinggalkan, lanjut saat dibuka lagi
+        function pauseAll() {
+            if (audioCtx) audioCtx.suspend().catch(() => {});
+            if (activeVoice) activeVoice.pause();
+            if (bgmAudioEl) bgmAudioEl.pause();
+        }
+        function resumeAll() {
+            if (document.hidden) return;
+            if (audioCtx) audioCtx.resume().catch(() => {});
+            if (activeVoice) activeVoice.play().catch(() => {});
+            if (bgmAudioEl) bgmAudioEl.play().catch(() => {});
+        }
+        document.addEventListener('visibilitychange', () => document.hidden ? pauseAll() : resumeAll());
+        window.addEventListener('pagehide', pauseAll);
+        window.addEventListener('pageshow', resumeAll);
+        // Jika HP menolak melanjutkan otomatis, sentuhan pertama yang melanjutkan
+        document.addEventListener('pointerdown', () => {
+            if (audioCtx && audioCtx.state !== 'running') resumeAll();
+        });
+
+        // Latar menyesuaikan layar: semua hiasan berada di antara balon soal dan kaki tokoh
+        function extendScenery() {
+            const bg = document.getElementById('stage-bg');
+            bg.querySelectorAll('path[d^="M0,"]').forEach(p => {
+                [-2000, -1000, 1000, 2000].forEach(dx => {
+                    const c = p.cloneNode();
+                    c.setAttribute('transform', `translate(${dx},0)`);
+                    p.after(c);
+                });
+            });
+            const field = bg.querySelector('rect[fill="url(#fieldGrad1)"]');
+            field.setAttribute('x', -3000);
+            field.setAttribute('width', 7000);
+            field.setAttribute('height', 4000);
+        }
+        function fitStage() {
+            const bg = document.getElementById('stage-bg');
+            const box = bg.getBoundingClientRect();
+            const top = document.querySelector('.bubble-float').getBoundingClientRect().bottom - box.top;
+            const kid = document.getElementById('student-svg').getBoundingClientRect();
+            const drawn = Math.min(kid.width / 220, kid.height / 250) * 250;
+            const feet = kid.top + (kid.height - drawn) / 2 + drawn * 0.95 - box.top;
+            const s = Math.max(0.2, Math.min(box.width / 790, (feet - top) / 470));
+            bg.setAttribute('viewBox', `${500 - box.width / s / 2} ${520 - feet / s} ${box.width / s} ${box.height / s}`);
+        }
+        extendScenery();
+        window.addEventListener('resize', fitStage);
+        document.fonts.ready.then(fitStage);
 
         // Inisialisasi saat halaman dimuat
         window.onload = function () {
