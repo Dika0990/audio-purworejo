@@ -801,6 +801,11 @@
             }
         ];
 
+        // Ganti gambar bawaan dengan file PNG
+        Object.keys(SVG_ASSETS).forEach(k => {
+            SVG_ASSETS[k] = `<img src="${k}.png" alt="" draggable="false" class="w-full h-full object-contain pointer-events-none">`;
+        });
+
         const CHOICE_LABELS = {
             clorot: 'Clorot',
             dawet: 'Dawet Ireng',
