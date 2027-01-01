@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pesta Budaya Purworejo - Game Edukasi Kelas 4 SD</title>
+    <!-- Memuat Tailwind CSS dan Font Fredoka yang ceria untuk anak SD -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hijau-daun: #2E7D32;
+            --hijau-muda: #81C784;
+            --kuning-janur: #FFD54F;
+            --cokelat-gula: #5D4037;
+            --krem-hangat: #FFF8E1;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            background-color: #FFF8E1;
+            overflow: hidden;
+        }
+
+        /* Pola Batik Sederhana untuk Dekorasi */
+        .batik-pattern {
+            background-color: #5D4037;
+            background-image: radial-gradient(#FFD54F 15%, transparent 16%),
+                              radial-gradient(#FFD54F 15%, transparent 16%);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+
+        /* Animasi karakter saat diam (bernapas/goyang pelan) */
+        @keyframes idleBob {
+            0%, 100% { transform: translateY(0px) scaleY(1); }
+            50% { transform: translateY(-4px) scaleY(1.015); }
+        }
+        .char-idle {
+            animation: idleBob 3s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        /* Animasi mengunyah (naik turun pipi & rahang halus) */
+        @keyframes chewAnim {
+            0%, 100% { transform: translateY(0px) scale(1, 1); }
+            50% { transform: translateY(3px) scale(1.02, 0.98); }
+        }
+        .char-chew {
+            animation: chewAnim 0.35s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        /* Animasi melompat gembira */
+        @keyframes happyJump {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            20% { transform: translateY(6px) scale(1.06, 0.92); }
+            45% { transform: translateY(-34px) scale(0.95, 1.05); }
+            70% { transform: translateY(0) scale(1.04, 0.96); }
+            85% { transform: translateY(-14px) scale(0.98, 1.02); }
+        }
+        .char-happy {
+            animation: happyJump 0.9s ease-in-out;
+            transform-origin: bottom center;
+        }
+
+        /* Animasi kecewa/menunduk */
+        @keyframes sadShake {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(8px) rotate(-4deg); }
+            50% { transform: translateY(10px) rotate(4deg); }
+            75% { transform: translateY(8px) rotate(-2deg); }
+        }
+        .char-sad {
+            animation: sadShake 0.7s ease-in-out;
+            transform-origin: bottom center;
+        }
+
+        /* Animasi awan bergerak pelan */
+        @keyframes cloudDrift {
+            0% { transform: translateX(-180px); }
+            100% { transform: translateX(1180px); }
+        }
+        .cloud-1 { animation: cloudDrift 48s linear infinite; }
+        .cloud-2 { animation: cloudDrift 62s linear infinite; animation-delay: -20s; }
+        .cloud-3 { animation: cloudDrift 55s linear infinite; animation-delay: -38s; }
+
+        /* Animasi berkedip */
+        @keyframes blink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        .eye-blink {
+            animation: blink 4s infinite;
+            transform-origin: center;
+        }
+
+        /* Animasi hiasan panggung muncul */
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            70% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .deco-pop {
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transform-origin: center;
+        }
+
+        /* Animasi konfeti jatuh */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            top: -10px;
+            z-index: 60;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+
+        /* Animasi balon kata */
+        @keyframes floatBubble {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .bubble-float {
+            animation: floatBubble 3.5s ease-in-out infinite;
+        }
+
+        /* Efek tombol bergaya game */
+        .game-btn {
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+        }
+        .game-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+        }
+
+        /* Kartu pilihan yang bisa diseret */
+        .choice-card {
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .choice-card:active {
+            cursor: grabbing;
+        }
+        .choice-card.dragging {
+            z-index: 50;
+            transition: none;
+            transform: scale(1.08);
+            box-shadow: 0 16px 32px rgba(0,0,0,0.28);
+        }
+        .choice-card.returning {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Aura target drop di sekitar anak */
+        .drop-highlight {
+            filter: drop-shadow(0 0 18px rgba(255, 213, 79, 0.95));
+            transform: scale(1.04);
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col justify-between overflow-hidden">
+
+    <!-- Container Utama Fullscreen Responsif -->
+    <div id="game-container" class="relative w-full h-full flex flex-col overflow-hidden bg-gradient-to-b from-sky-300 via-sky-100 to-green-200">
+
+        <!-- Latar Belakang SVG: Sawah, Gunung Menoreh, Pendopo, dan Dekorasi Pesta -->
+        <svg id="stage-bg" class="absolute inset-0 w-full h-full object-cover pointer-events-none" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#81D4FA"/>
+                    <stop offset="65%" stop-color="#E1F5FE"/>
+                    <stop offset="100%" stop-color="#FFF8E1"/>
+                </linearGradient>
+                <linearGradient id="fieldGrad1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#66BB6A"/>
+                    <stop offset="100%" stop-color="#2E7D32"/>
+                </linearGradient>
+                <linearGradient id="fieldGrad2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8BC34A"/>
+                    <stop offset="100%" stop-color="#558B2F"/>
+                </linearGradient>
+                <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8D6E63"/>
+                    <stop offset="100%" stop-color="#4E342E"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Langit -->
+            <rect width="1000" height="700" fill="url(#skyGrad)"/>
+
+            <!-- Awan Kartun Bergerak -->
+            <g fill="#FFFFFF" opacity="0.88" class="cloud-1">
+                <ellipse cx="160" cy="105" rx="55" ry="24"/>
+                <ellipse cx="200" cy="94" rx="40" ry="20"/>
+                <ellipse cx="125" cy="108" rx="32" ry="18"/>
+            </g>
+            <g fill="#FFFFFF" opacity="0.82" class="cloud-2">
+                <ellipse cx="80" cy="135" rx="60" ry="24"/>
+                <ellipse cx="35" cy="126" rx="35" ry="19"/>
+            </g>
+            <g fill="#FFFFFF" opacity="0.75" class="cloud-3">
+                <ellipse cx="100" cy="70" rx="48" ry="18"/>
+                <ellipse cx="135" cy="64" rx="30" ry="15"/>
+            </g>
+
+            <!-- Matahari Hangat -->
+            <circle cx="880" cy="85" r="42" fill="#FFD54F" opacity="0.9"/>
+            <circle cx="880" cy="85" r="56" fill="#FFD54F" opacity="0.25"/>
+            <circle cx="880" cy="85" r="76" fill="#FFD54F" opacity="0.12"/>
+
+            <!-- Perbukitan Menoreh Purworejo (Berlapis) -->
+            <path d="M0,430 Q180,290 380,390 T760,360 T1000,410 L1000,500 L0,500 Z" fill="#81C784"/>
+            <path d="M0,442 Q180,315 380,405 T760,378 T1000,420 L1000,500 L0,500 Z" fill="#A5D6A7" opacity="0.6"/>
+            <path d="M0,450 Q220,350 480,420 T1000,395 L1000,520 L0,520 Z" fill="#66BB6A"/>
+
+            <!-- Sawah Terasering Hijau dengan Tekstur -->
+            <rect x="0" y="455" width="1000" height="245" fill="url(#fieldGrad1)"/>
+            <path d="M0,480 Q250,450 500,480 T1000,470 L1000,540 L0,540 Z" fill="url(#fieldGrad2)"/>
+            <path d="M0,515 Q300,540 600,510 T1000,525" stroke="#AED581" stroke-width="5" fill="none" opacity="0.65"/>
+            <path d="M0,545 Q280,520 580,550 T1000,540" stroke="#C5E1A5" stroke-width="4" fill="none" opacity="0.5"/>
+            <!-- Pematang sawah / tekstur padi -->
+            <path d="M40,565 L60,555 M80,572 L100,562 M130,560 L150,550 M850,565 L870,555 M910,570 L930,560" stroke="#33691E" stroke-width="3" opacity="0.35"/>
+                <rect x="738" y="340" width="22" height="175" fill="#5D4037"/>
+                <!-- Atap Joglo Bertingkat -->
+                <polygon points="150,350 850,350 740,265 260,265" fill="url(#roofGrad)" stroke="#3E2723" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="290,265 710,265 600,195 400,195" fill="#6D4C41" stroke="#3E2723" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="410,195 590,195 500,145" fill="#5D4037" stroke="#3E2723" stroke-width="4" stroke-linejoin="round"/>
+                <!-- Lis Kuning Janur di Bawah Atap -->
+                <rect x="165" y="344" width="670" height="10" rx="4" fill="#FFD54F" stroke="#5D4037" stroke-width="2"/>
+            </g>
+
+            <!-- Grup Hiasan Pesta (Muncul satu per satu setiap jawaban benar!) -->
+            <g id="stage-decorations">
+                <!-- Hiasan 1: Umbul-umbul Merah Putih Kiri & Kanan -->
+                <g id="deco-1" class="hidden">
+                    <path d="M125,535 L125,210" stroke="#5D4037" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M125,215 Q175,260 125,380 Q155,320 125,215 Z" fill="#E53935"/>
+                    <path d="M125,270 Q165,310 125,410 Q150,360 125,270 Z" fill="#FFFFFF"/>
+                    <path d="M875,535 L875,210" stroke="#5D4037" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M875,215 Q825,260 875,380 Q845,320 875,215 Z" fill="#E53935"/>
+                    <path d="M875,270 Q835,310 875,410 Q850,360 875,270 Z" fill="#FFFFFF"/>
+                </g>
+
+                <!-- Hiasan 2: Rangkaian Bendera Pesta (Bunting) Atas Pendopo -->
+                <g id="deco-2" class="hidden">
+                    <path d="M170,350 Q500,405 830,350" stroke="#4E342E" stroke-width="3" fill="none"/>
+                    <polygon points="220,360 250,366 232,395" fill="#FFD54F"/>
+                    <polygon points="280,370 310,374 293,404" fill="#E53935"/>
+                    <polygon points="340,378 370,380 354,410" fill="#43A047"/>
+                    <polygon points="400,382 430,383 415,413" fill="#FFD54F"/>
+                    <polygon points="570,383 600,382 585,413" fill="#43A047"/>
+                    <polygon points="630,380 660,378 646,410" fill="#E53935"/>
+                    <polygon points="690,374 720,370 707,404" fill="#FFD54F"/>
+                    <polygon points="750,366 780,360 768,395" fill="#E53935"/>
+                </g>
+
+                <!-- Hiasan 3: Lampion Kuning Hangat -->
+                <g id="deco-3" class="hidden">
+                    <line x1="280" y1="352" x2="280" y2="395" stroke="#5D4037" stroke-width="3"/>
+                    <ellipse cx="280" cy="410" rx="22" ry="18" fill="#FFB300" stroke="#E65100" stroke-width="3"/>
+                    <rect x="272" y="390" width="16" height="6" fill="#5D4037"/>
+                    <rect x="272" y="426" width="16" height="6" fill="#5D4037"/>
+
+                    <line x1="720" y1="352" x2="720" y2="395" stroke="#5D4037" stroke-width="3"/>
+                    <ellipse cx="720" cy="410" rx="22" ry="18" fill="#FFB300" stroke="#E65100" stroke-width="3"/>
+                    <rect x="712" y="390" width="16" height="6" fill="#5D4037"/>
+                    <rect x="712" y="426" width="16" height="6" fill="#5D4037"/>
+                </g>
+
+                <!-- Hiasan 4: Janur Kuning Melengkung Kiri -->
+                <g id="deco-4" class="hidden">
+                    <path d="M195,520 Q180,410 230,365" stroke="#FFD54F" stroke-width="10" fill="none" stroke-linecap="round"/>
+                    <path d="M195,520 Q180,410 230,365" stroke="#8BC34A" stroke-width="3" fill="none" stroke-dasharray="10,8"/>
+                    <polygon points="225,365 245,355 240,390" fill="#FFD54F" stroke="#5D4037" stroke-width="1.5"/>
+                </g>
+
+                <!-- Hiasan 5: Janur Kuning Melengkung Kanan -->
+                <g id="deco-5" class="hidden">
+                    <path d="M805,520 Q820,410 770,365" stroke="#FFD54F" stroke-width="10" fill="none" stroke-linecap="round"/>
+                    <path d="M805,520 Q820,410 770,365" stroke="#8BC34A" stroke-width="3" fill="none" stroke-dasharray="10,8"/>
+                    <polygon points="775,365 755,355 760,390" fill="#FFD54F" stroke="#5D4037" stroke-width="1.5"/>
+                </g>
+
+                <!-- Hiasan 6: Pot Bunga & Tanaman Hijau di Panggung -->
+                <g id="deco-6" class="hidden">
+                    <rect x="200" y="485" width="38" height="32" rx="4" fill="#A1887F" stroke="#4E342E" stroke-width="3"/>
+                    <circle cx="219" cy="472" r="20" fill="#43A047"/>
+                    <circle cx="210" cy="466" r="6" fill="#FFD54F"/>
+                    <circle cx="228" cy="470" r="6" fill="#E53935"/>
+
+                    <rect x="762" y="485" width="38" height="32" rx="4" fill="#A1887F" stroke="#4E342E" stroke-width="3"/>
+                    <circle cx="781" cy="472" r="20" fill="#43A047"/>
+                    <circle cx="772" cy="470" r="6" fill="#E53935"/>
+                    <circle cx="790" cy="466" r="6" fill="#FFD54F"/>
+                </g>
+
+                <!-- Hiasan 7: Spanduk Pesta "PESTA BUDAYA" di Atas Atap -->
+                <g id="deco-7" class="hidden">
+                    <path d="M310,275 L690,275 L680,318 L320,318 Z" fill="#FFF8E1" stroke="#5D4037" stroke-width="4" stroke-linejoin="round"/>
+                    <text x="500" y="305" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#2E7D32">✨ PESTA BUDAYA PURWOREJO ✨</text>
+                </g>
+
+                <!-- Hiasan 8: Lampu Kelap-Kelip & Bintang Meriah -->
+                <g id="deco-8" class="hidden">
+                    <circle cx="150" cy="240" r="10" fill="#FFD54F"/>
+                    <circle cx="250" cy="180" r="12" fill="#FF7043"/>
+                    <circle cx="500" cy="115" r="16" fill="#FFD54F"/>
+                    <circle cx="750" cy="180" r="12" fill="#FF7043"/>
+                    <circle cx="850" cy="240" r="10" fill="#FFD54F"/>
+                    <text x="310" y="210" font-size="28">⭐</text>
+                    <text x="665" y="210" font-size="28">⭐</text>
+                </g>
+            </g>
+        </svg>
+
+        <!-- Hiasan Tepi Batik Atas & Bawah -->
+        <div class="batik-pattern h-3 w-full z-20 shrink-0 border-b-2 border-amber-300"></div>
+
+        <!-- HEADER / HUD (Indikator Level, Skor Bintang, Tombol Suara) -->
+        <header id="game-hud" class="relative z-20 flex items-center justify-between px-3 sm:px-6 py-2 bg-amber-900/80 backdrop-blur-sm text-amber-50 border-b-4 border-amber-400">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-amber-400 text-amber-950 font-bold px-3 py-1 rounded-full text-sm sm:text-base border-2 border-amber-900 shadow">
+                    Level <span id="hud-level">1</span>/8
+                </div>
+                <div class="hidden sm:flex items-center gap-1 text-amber-300 text-sm font-semibold">
+                    <span>Hiasan:</span>
+                    <span id="hud-deco">0</span>/8
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Skor Bintang -->
+                <div class="flex items-center gap-1.5 bg-green-800 border-2 border-amber-300 px-3 py-1 rounded-full font-bold text-amber-300 text-sm sm:text-base shadow">
+                    <span>⭐</span>
+                    <span id="hud-score">0</span>
+                </div>
+                <!-- Tombol Musik (Backsound) -->
+                <button id="btn-music" onclick="toggleMusic()" class="game-btn bg-amber-300 hover:bg-amber-200 text-amber-950 p-2 rounded-full border-2 border-amber-900 flex items-center justify-center w-10 h-10" title="Musik Latar">
+                    <span id="music-icon" class="text-lg">🎵</span>
+                </button>
+                <!-- Tombol Efek Suara (SFX) -->
+                <button id="btn-sound" onclick="toggleSound()" class="game-btn bg-amber-400 hover:bg-amber-300 text-amber-950 p-2 rounded-full border-2 border-amber-900 flex items-center justify-center w-10 h-10" title="Efek Suara">
+                    <span id="sound-icon" class="text-lg">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- AREA UTAMA PERMAINAN -->
+        <main id="play-area" class="relative z-10 flex-1 flex flex-col items-center justify-between px-3 py-2 sm:py-3 max-w-4xl mx-auto w-full">
+
+            <!-- Balon Kata Teka-Teki + Tombol Ulangi Soal -->
+            <div class="w-full max-w-2xl flex flex-col items-center mt-1">
+                <div class="bubble-float relative bg-amber-50 border-4 border-amber-900 rounded-3xl px-4 py-3 sm:px-6 sm:py-4 shadow-xl w-full text-center">
+                    <p id="riddle-text" class="text-amber-950 font-bold text-base sm:text-xl md:text-2xl leading-snug">
+                        Aku ingin jajanan berbungkus janur berbentuk kerucut!
+                    </p>
+                    <div class="mt-2 flex items-center justify-center gap-2">
+                        <button id="btn-repeat" onclick="repeatQuestion()" class="game-btn bg-green-700 hover:bg-green-600 text-amber-50 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full border-2 border-green-950 flex items-center gap-1.5">
+                            <span>🔁</span> Ulangi Soal
+                        </button>
+                    </div>
+                    <!-- Segitiga ekor balon kata -->
+                    <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[16px] border-t-amber-900"></div>
+                    <div class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[12px] border-t-amber-50"></div>
+                </div>
+            </div>
+
+            <!-- KARAKTER ANAK SD INDONESIA (Target Drop) -->
+            <div id="character-dropzone" class="relative flex flex-col items-center justify-center my-1 sm:my-2 transition-transform">
+                <!-- Pesan feedback singkat melayang di samping anak -->
+                <div id="hint-toast" class="hidden absolute -top-2 -right-4 sm:-right-32 z-30 bg-red-100 border-3 border-red-600 text-red-900 font-bold text-xs sm:text-sm px-3 py-2 rounded-2xl shadow-lg max-w-[180px] sm:max-w-[220px] text-center">
+                    Coba lagi ya!
+                </div>
+
+                <!-- SVG Karakter Anak SD Merah Putih -->
+                <svg id="student-svg" class="char-idle w-36 h-40 sm:w-44 sm:h-48 md:w-52 md:h-56 drop-shadow-lg" viewBox="0 0 220 250">
+                    <!-- Bayangan di bawah kaki -->
+                    <ellipse cx="110" cy="238" rx="52" ry="10" fill="rgba(0,0,0,0.22)"/>
+
+                    <!-- Kaki & Sepatu Hitam -->
+                    <rect x="82" y="185" width="20" height="38" rx="6" fill="#FFCCBC"/>
+                    <rect x="118" y="185" width="20" height="38" rx="6" fill="#FFCCBC"/>
+                    <!-- Kaus kaki putih -->
+                    <rect x="82" y="206" width="20" height="16" fill="#FFFFFF"/>
+                    <rect x="118" y="206" width="20" height="16" fill="#FFFFFF"/>
+                    <!-- Sepatu -->
+                    <ellipse cx="89" cy="228" rx="16" ry="9" fill="#212121"/>
+                    <ellipse cx="131" cy="228" rx="16" ry="9" fill="#212121"/>
+
+                    <!-- Celana Merah SD -->
+                    <path d="M72,148 L148,148 L146,192 L114,192 L110,170 L106,192 L74,192 Z" fill="#D32F2F" stroke="#7F0000" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Ikat Pinggang Hitam -->
+                    <rect x="72" y="146" width="76" height="9" rx="2" fill="#212121"/>
+                    <rect x="102" y="145" width="16" height="11" rx="2" fill="#FFD54F"/>
+
+                    <!-- Tangan Kiri & Kanan -->
+                    <g id="left-arm">
+                        <path d="M72,102 Q48,125 56,148" stroke="#FFCCBC" stroke-width="16" stroke-linecap="round" fill="none"/>
+                        <circle cx="56" cy="148" r="9" fill="#FFCCBC"/>
+                        <path d="M74,98 L56,118 L66,128 L82,110 Z" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="2"/>
+                    </g>
+                    <g id="right-arm">
+                        <path d="M148,102 Q172,125 164,148" stroke="#FFCCBC" stroke-width="16" stroke-linecap="round" fill="none"/>
+                        <circle cx="164" cy="148" r="9" fill="#FFCCBC"/>
+                        <path d="M146,98 L164,118 L154,128 L138,110 Z" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="2"/>
+                    </g>
+
+                    <!-- Baju Kemeja Putih SD -->
+                    <path d="M74,94 L146,94 L150,148 L70,148 Z" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Dasi Merah -->
+                    <polygon points="104,94 116,94 114,130 110,138 106,130" fill="#D32F2F"/>
+                    <!-- Saku Kemeja & Logo Merah Putih -->
+                    <rect x="120" y="108" width="18" height="18" rx="3" fill="#FAFAFA" stroke="#CFD8DC" stroke-width="2"/>
+                    <rect x="123" y="111" width="12" height="4" fill="#D32F2F"/>
+
+                    <!-- Kerah Putih -->
+                    <polygon points="92,92 110,104 102,90" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="1.5"/>
+                    <polygon points="128,92 110,104 118,90" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="1.5"/>
+
+                    <!-- Leher -->
+                    <rect x="101" y="80" width="18" height="16" rx="6" fill="#FFCCBC"/>
+
+                    <!-- Kepala -->
+                    <g id="student-head">
+                        <!-- Telinga -->
+                        <circle cx="68" cy="58" r="9" fill="#FFCCBC"/>
+                        <circle cx="152" cy="58" r="9" fill="#FFCCBC"/>
+                        <!-- Wajah -->
+                        <circle cx="110" cy="56" r="42" fill="#FFCCBC" stroke="#E6A891" stroke-width="2"/>
+                        <!-- Rambut Hitam Anak Indonesia -->
+                        <path d="M68,54 C68,16 152,16 152,54 C146,36 130,30 110,32 C90,30 74,36 68,54 Z" fill="#212121"/>
+                        <!-- Poni Lucu -->
+                        <path d="M74,40 Q95,22 125,38 Q105,36 74,40 Z" fill="#212121"/>
+
+                        <!-- Pipi Merona -->
+                        <ellipse cx="83" cy="68" rx="8" ry="5" fill="#FF8A80" opacity="0.55"/>
+                        <ellipse cx="137" cy="68" rx="8" ry="5" fill="#FF8A80" opacity="0.55"/>
+
+                        <!-- Alis (berubah sesuai ekspresi) -->
+                        <path id="brow-left" d="M84,47 Q92,43 100,47" stroke="#212121" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        <path id="brow-right" d="M120,47 Q128,43 136,47" stroke="#212121" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+
+                        <!-- Mata (berkedip & mengikuti kursor/kartu) -->
+                        <g id="eyes-group" class="eye-blink">
+                            <circle cx="92" cy="57" r="7" fill="#FFFFFF"/>
+                            <circle cx="128" cy="57" r="7" fill="#FFFFFF"/>
+                            <circle id="pupil-left" cx="92" cy="57" r="4.2" fill="#212121"/>
+                            <circle id="pupil-right" cx="128" cy="57" r="4.2" fill="#212121"/>
+                            <circle id="shine-left" cx="90.5" cy="55.5" r="1.5" fill="#FFFFFF"/>
+                            <circle id="shine-right" cx="126.5" cy="55.5" r="1.5" fill="#FFFFFF"/>
+                        </g>
+
+                        <!-- Mulut (Netral, Penasaran, Senang, Kecewa) -->
+                        <path id="student-mouth" d="M98,76 Q110,85 122,76" stroke="#5D4037" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    </g>
+                </svg>
+                <span class="text-xs font-bold bg-amber-900/75 text-amber-100 px-3 py-0.5 rounded-full mt-0.5 shadow">
+                    Seret jawaban ke aku! 👇
+                </span>
+            </div>
+
+            <!-- 3 PILIHAN BERGAMBAR (Bisa Diseret dengan Mouse/Sentuhan) -->
+            <div id="choices-container" class="w-full grid grid-cols-3 gap-2 sm:gap-4 pb-1 sm:pb-2 max-w-2xl">
+                <!-- Kartu pilihan diisi lewat JavaScript -->
+            </div>
+        </main>
+
+        <!-- Hiasan Tepi Batik Bawah -->
+        <div class="batik-pattern h-3 w-full z-20 shrink-0 border-t-2 border-amber-300"></div>
+
+        <!-- ==================== OVERLAY LAYAR AWAL ==================== -->
+        <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center bg-amber-950/75 backdrop-blur-sm p-4">
+            <div class="bg-amber-50 border-4 border-amber-900 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+                <div class="inline-block bg-green-700 text-amber-300 text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-2 border-2 border-amber-400">
+                    Pendidikan Pancasila • Kelas 4 SD
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-amber-950 leading-tight">
+                    Pesta Budaya<br><span class="text-green-700">Purworejo</span>
+                </h1>
+                <p class="text-amber-800 text-sm sm:text-base mt-2 font-medium">
+                    Ayo mengenal keragaman budaya Purworejo sambil menghias panggung pesta!
+                </p>
+
+                <!-- Petunjuk Bergambar -->
+                <div class="grid grid-cols-3 gap-2 bg-amber-100/90 border-2 border-amber-300 rounded-2xl p-3 my-4 text-xs font-bold text-amber-950">
+                    <div class="flex flex-col items-center">
+                        <span class="text-2xl mb-1">💬</span>
+                        <span>Baca / dengar teka-teki</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-2xl mb-1">👆</span>
+                        <span>Seret gambar ke anak</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-2xl mb-1">🎉</span>
+                        <span>Hias panggung sampai meriah!</span>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="game-btn w-full bg-green-700 hover:bg-green-600 text-amber-50 font-bold text-xl py-3.5 rounded-2xl border-4 border-green-950">
+                    MULAI BERMAIN 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== OVERLAY FAKTA SINGKAT (JAWABAN BENAR) ==================== -->
+        <div id="fact-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+            <div class="bg-amber-50 border-4 border-green-700 rounded-3xl max-w-md w-full p-5 sm:p-6 text-center shadow-2xl deco-pop">
+                <div class="text-4xl sm:text-5xl mb-1">🌟🎉</div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-green-700">Hebat Sekali!</h2>
+                <div id="fact-icon" class="w-24 h-24 mx-auto my-2 flex items-center justify-center"></div>
+                <h3 id="fact-title" class="text-xl font-bold text-amber-950"></h3>
+                <p id="fact-text" class="text-amber-900 bg-amber-100 border-2 border-amber-300 rounded-2xl p-3 mt-2 text-sm sm:text-base font-medium leading-relaxed"></p>
+                <p class="text-xs font-bold text-green-800 mt-2">
+                    ✨ 1 Hiasan baru ditambahkan ke panggung pesta!
+                </p>
+                <button onclick="nextLevel()" class="game-btn mt-4 w-full bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-lg py-3 rounded-2xl border-4 border-amber-900">
+                    Lanjut ke Level Berikutnya ➡️
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== OVERLAY LAYAR HASIL AKHIR ==================== -->
+        <div id="result-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-amber-950/80 backdrop-blur-sm p-4">
+            <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl deco-pop">
+                <div class="text-5xl mb-2">🏆🎊</div>
+                <h2 class="text-3xl font-bold text-green-700">Pesta Selesai!</h2>
+                <p class="text-amber-900 font-medium mt-1">
+                    Wah, panggung Pesta Budaya Purworejo sudah sangat meriah! Kamu hebat mengenal keragaman budaya.
+                </p>
+                <div class="bg-amber-100 border-3 border-amber-400 rounded-2xl p-4 my-4">
+                    <div class="text-sm font-bold text-amber-800">Skor Bintang Kamu</div>
+                    <div class="text-4xl font-bold text-amber-600 mt-1">
+                        ⭐ <span id="final-score">0</span>
+                    </div>
+                    <div class="text-xs font-bold text-green-700 mt-1">8/8 Hiasan Panggung Terpasang!</div>
+                </div>
+                <button onclick="restartGame()" class="game-btn w-full bg-green-700 hover:bg-green-600 text-amber-50 font-bold text-xl py-3.5 rounded-2xl border-4 border-green-950">
+                    Main Lagi 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. OBJEK AUDIO REKAMAN MP3 (ISI PATH/URL MP3 NANTI DI SINI)
+        // ============================================================
+        const AUDIO = {
+            // Suara anak perempuan pembaca soal
+            buka: "buka.mp3",
+            soal1: "soal1.mp3",
+            soal2: "soal2.mp3",
+            soal3: "soal3.mp3",
+            soal4: "soal4.mp3",
+            soal5: "soal5.mp3",
+            soal6: "soal6.mp3",
+            soal7: "soal7.mp3",
+            soal8: "soal8.mp3",
+            tutup: "tutup.mp3",
+            // Suara tokoh anak laki-laki
+            enak1: "enak1.mp3",
+            enak2: "enak2.mp3",
+            enak3: "enak3.mp3",
+            enak4: "enak4.mp3",
+            benar1: "benar1.mp3",
+            benar2: "benar2.mp3",
+            salah1: "salah1.mp3",
+            salah2: "salah2.mp3",
+            // Musik latar cadangan (opsional, jika kosong otomatis pakai Web Audio API)
+            backsound: ""
+        };
+
+        // ============================================================
+        // ASET SVG TAJAM UNTUK 8 MATERI BUDAYA PURWOREJO
+        // ============================================================
+        const SVG_ASSETS = {
+            clorot: `
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <ellipse cx="60" cy="95" rx="38" ry="10" fill="rgba(0,0,0,0.12)"/>
+                    <g transform="rotate(-18 60 60)">
+                        <path d="M22,82 L54,20 L66,82 Z" fill="#FBC02D" stroke="#5D4037" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M26,72 L58,56 M32,60 L57,46 M38,48 L56,36 M45,35 L55,28" stroke="#8D6E63" stroke-width="2.5"/>
+                        <ellipse cx="44" cy="82" rx="22" ry="7" fill="#6D4C41" stroke="#4E342E" stroke-width="2.5"/>
+                    </g>
+                    <g transform="rotate(14 70 64)">
+                        <path d="M52,86 L78,24 L94,86 Z" fill="#FFD54F" stroke="#5D4037" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M56,74 L86,58 M62,62 L84,48 M68,49 L81,38" stroke="#8D6E63" stroke-width="2.5"/>
+                        <ellipse cx="73" cy="86" rx="21" ry="7" fill="#5D4037" stroke="#3E2723" stroke-width="2.5"/>
+                    </g>
+                </svg>`,
+            dawet: `
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <ellipse cx="60" cy="96" rx="36" ry="9" fill="rgba(0,0,0,0.12)"/>
+                    <!-- Mangkuk -->
+                    <path d="M22,52 L98,52 C98,86 78,96 60,96 C42,96 22,86 22,52 Z" fill="#8D6E63" stroke="#4E342E" stroke-width="3.5"/>
+                    <ellipse cx="60" cy="52" rx="38" ry="13" fill="#FFF8E1" stroke="#4E342E" stroke-width="3.5"/>
+                    <!-- Kuah Gula Merah -->
+                    <ellipse cx="60" cy="54" rx="33" ry="10" fill="#D7CCC8"/>
+                    <!-- Cendol Ireng (Hitam) -->
+                    <g fill="#212121">
+                        <ellipse cx="44" cy="54" rx="6" ry="2.5" transform="rotate(-15 44 54)"/>
+                        <ellipse cx="58" cy="50" rx="6" ry="2.5" transform="rotate(20 58 50)"/>
+                        <ellipse cx="72" cy="55" rx="6" ry="2.5" transform="rotate(-10 72 55)"/>
+                        <ellipse cx="50" cy="59" rx="6" ry="2.5" transform="rotate(10 50 59)"/>
+                        <ellipse cx="66" cy="60" rx="6" ry="2.5" transform="rotate(-25 66 60)"/>
+                        <ellipse cx="78" cy="50" rx="5" ry="2.2" transform="rotate(30 78 50)"/>
+                    </g>
+                    <!-- Es Batu -->
+                    <rect x="46" y="45" width="11" height="10" rx="2" fill="#E1F5FE" stroke="#81D4FA" stroke-width="1.5" transform="rotate(12 51 50)"/>
+                    <!-- Sendok -->
+                    <path d="M76,46 L94,20" stroke="#90A4AE" stroke-width="5" stroke-linecap="round"/>
+                </svg>`,
+            geblek: `
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <ellipse cx="60" cy="94" rx="40" ry="10" fill="rgba(0,0,0,0.12)"/>
+                    <!-- Piring Hijau -->
+                    <ellipse cx="60" cy="78" rx="44" ry="17" fill="#66BB6A" stroke="#2E7D32" stroke-width="3"/>
+                    <!-- Geblek Bentuk Angka 8 Putih -->
+                    <g transform="translate(36, 48) rotate(-12)">
+                        <circle cx="14" cy="14" r="12" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="3"/>
+                        <circle cx="14" cy="14" r="4" fill="#ECEFF1"/>
+                        <circle cx="34" cy="14" r="12" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="3"/>
+                        <circle cx="34" cy="14" r="4" fill="#ECEFF1"/>
+                    </g>
+                    <g transform="translate(46, 62) rotate(10)">
+                        <circle cx="14" cy="14" r="11" fill="#FAFAFA" stroke="#B0BEC5" stroke-width="3"/>
+                        <circle cx="14" cy="14" r="3.5" fill="#ECEFF1"/>
+                        <circle cx="32" cy="14" r="11" fill="#FAFAFA" stroke="#B0BEC5" stroke-width="3"/>
+                        <circle cx="32" cy="14" r="3.5" fill="#ECEFF1"/>
+                    </g>
+                </svg>`,
+            lompong: `
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <ellipse cx="60" cy="94" rx="38" ry="10" fill="rgba(0,0,0,0.12)"/>
+                    <!-- Bungkus Daun Pisang -->
+                    <path d="M22,68 L98,68 L88,88 L32,88 Z" fill="#43A047" stroke="#1B5E20" stroke-width="3"/>
+                    <!-- Kue Lompong Hitam Bulat -->
+                    <ellipse cx="46" cy="60" rx="18" ry="16" fill="#212121" stroke="#000000" stroke-width="2"/>
+                    <ellipse cx="74" cy="60" rx="18" ry="16" fill="#263238" stroke="#000000" stroke-width="2"/>
+                    <!-- Taburan Kelapa Parut -->
+                    <circle cx="42" cy="54" r="2" fill="#FFF8E1"/>
+                    <circle cx="49" cy="58" r="2" fill="#FFF8E1"/>
+                    <circle cx="44" cy="64" r="2" fill="#FFF8E1"/>
+                    <circle cx="70" cy="53" r="2" fill="#FFF8E1"/>
+                    <circle cx="78" cy="59" r="2" fill="#FFF8E1"/>
+                    <circle cx="73" cy="65" r="2" fill="#FFF8E1"/>
+                </svg>`,
+            dolalak: `
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <ellipse cx="60" cy="100" rx="30" ry="8" fill="rgba(0,0,0,0.12)"/>
+                    <!-- Selendang Kuning -->
+                    <path d="M35,56 Q20,76 32,94" stroke="#FFD54F" stroke-width="7" fill="none" stroke-linecap="round"/>
+                    <path d="M85,56 Q100,76 88,94" stroke="#FFD54F" stroke-width="7" fill="none" stroke-linecap="round"/>
+                    <!-- Celana & Baju Hitam Emas Dolalak -->
+                    <path d="M44,54 L76,54 L80,92 L64,92 L60,72 L56,92 L40,92 Z" fill="#212121" stroke="#000000" stroke-width="2.5"/>
+                    <!-- Hiasan Emas Dada -->
+                    <path d="M48,58 L72,58 M52,65 L68,65" stroke="#FFD54F" stroke-width="3"/>
+                    <!-- Tangan Menari -->
+                    <path d="M44,58 L26,42" stroke="#FFCCBC" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M76,58 L94,42" stroke="#FFCCBC" stroke-width="7" stroke-linecap="round"/>
+                    <!-- Kepala & Topi Pet Dolalak -->
+                    <circle cx="60" cy="38" r="14" fill="#FFCCBC" stroke="#D7A18C" stroke-width="1.5"/>
+                    <path d="M44,30 C44,18 76,18 76,30 Z" fill="#212121" stroke="#FFD54F" stroke-width="2.5"/>
+                    <rect x="46" y="29" width="28" height="4" fill="#FFD54F"/>
+                    <circle cx="55" cy="37" r="2" fill="#212121"/>
+                    <circle cx="65" cy="37" r="2" fill="#212121"/>
+                    <path d="M56,43 Q60,47 64,43" stroke="#5D4037" stroke-width="2" fill="none"/>
+                </svg>`,
+            bedug: `
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <ellipse cx="60" cy="96" rx="40" ry="8" fill="rgba(0,0,0,0.12)"/>
+                    <!-- Penyangga Kayu -->
+                    <path d="M26,92 L40,56 M94,92 L80,56" stroke="#4E342E" stroke-width="7" stroke-linecap="round"/>
+                    <!-- Badan Bedug Besar -->
+                    <rect x="26" y="34" width="68" height="44" rx="16" fill="#6D4C41" stroke="#3E2723" stroke-width="3.5"/>
+                    <!-- Lingkaran Kulit Bedug -->
+                    <ellipse cx="28" cy="56" rx="12" ry="22" fill="#FFE0B2" stroke="#4E342E" stroke-width="3.5"/>
+                    <!-- Tali/Paku Bedug -->
+                    <path d="M40,36 L40,76 M80,36 L80,76" stroke="#FFD54F" stroke-width="3"/>
+                    <!-- Pemukul Bedug -->
+                    <line x1="68" y1="22" x2="40" y2="48" stroke="#3E2723" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="40" cy="48" r="6" fill="#E53935"/>
+                </svg>`,
+            menghargai: `
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <ellipse cx="60" cy="96" rx="38" ry="8" fill="rgba(0,0,0,0.1)"/>
+                    <!-- Hati Besar -->
+                    <path d="M60,38 C52,24 34,28 34,42 C34,54 60,68 60,68 C60,68 86,54 86,42 C86,28 68,24 60,38 Z" fill="#E53935" opacity="0.2"/>
+                    <!-- Anak 1 -->
+                    <circle cx="40" cy="52" r="14" fill="#FFCCBC"/>
+                    <path d="M26,48 C26,34 54,34 54,48 Z" fill="#212121"/>
+                    <path d="M26,70 L54,70 L54,94 L26,94 Z" fill="#2E7D32" rx="6"/>
+                    <!-- Anak 2 -->
+                    <circle cx="80" cy="52" r="14" fill="#D7A18C"/>
+                    <path d="M66,48 C66,34 94,34 94,48 Z" fill="#4E342E"/>
+                    <path d="M66,70 L94,70 L94,94 L66,94 Z" fill="#FFD54F" rx="6"/>
+                    <!-- Tangan Berjabat/Berpelukan -->
+                    <path d="M52,78 L68,78" stroke="#FFCCBC" stroke-width="8" stroke-linecap="round"/>
+                    <text x="60" y="34" text-anchor="middle" font-size="22">🤝</text>
+                </svg>`,
+            bhinneka: `
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <ellipse cx="60" cy="96" rx="42" ry="8" fill="rgba(0,0,0,0.12)"/>
+                    <!-- Perisai Emas Nusantara -->
+                    <path d="M60,16 L96,30 L88,78 L60,96 L32,78 L24,30 Z" fill="#FFD54F" stroke="#5D4037" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Merah Putih -->
+                    <path d="M60,24 L86,35 L84,54 L36,54 L34,35 Z" fill="#E53935"/>
+                    <path d="M36,54 L84,54 L79,74 L60,86 L41,74 Z" fill="#FFFFFF"/>
+                    <!-- Pita Bhinneka -->
+                    <rect x="20" y="68" width="80" height="20" rx="6" fill="#2E7D32" stroke="#1B5E20" stroke-width="2.5"/>
+                    <text x="60" y="82" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="10.5" fill="#FFD54F">Bhinneka Tunggal Ika</text>
+                </svg>`
+        };
+
+        // ============================================================
+        // DATA 8 LEVEL GAME PESTA BUDAYA PURWOREJO
+        // ============================================================
+        const LEVELS = [
+            {
+                id: 'clorot',
+                name: 'Clorot',
+                riddle: 'Hmm... aku ingin jajanan manis berbungkus janur, bentuknya kerucut. Apa, ya?',
+                hint: 'Cari gambar kue berbentuk kerucut dari daun kelapa kuning (janur)!',
+                fact: 'Clorot dibuat dari tepung beras dan gula merah, lalu dibungkus janur melingkar berbentuk kerucut. Rasanya kenyal dan manis!',
+                decoId: 'deco-1',
+                choices: ['clorot', 'dawet', 'geblek']
+            },
+            {
+                id: 'dawet',
+                name: 'Dawet Ireng',
+                riddle: 'Aku haus! Aku ingin minuman dengan cendol berwarna hitam. Minuman apa, ya?',
+                hint: 'Lihat mangkuk yang isinya butiran cendol berwarna hitam!',
+                fact: 'Dawet ireng adalah minuman khas Purworejo (Kecamatan Butuh). Warna hitamnya alami dari abu jerami bakar!',
+                decoId: 'deco-2',
+                choices: ['lompong', 'dawet', 'clorot']
+            },
+            {
+                id: 'geblek',
+                name: 'Geblek',
+                riddle: 'Aku ingin camilan gurih dan kenyal dari pati singkong. Apa namanya, ya?',
+                hint: 'Cari gambar makanan putih bulat berpasangan seperti angka 8!',
+                fact: 'Geblek terbuat dari pati singkong yang digoreng hingga kenyal di dalam dan renyah di luar. Paling enak dimakan hangat!',
+                decoId: 'deco-3',
+                choices: ['geblek', 'lompong', 'dolalak']
+            },
+            {
+                id: 'lompong',
+                name: 'Kue Lompong',
+                riddle: 'Aku ingin kue hitam berisi kacang, dibungkus daun pisang kering. Kue apa itu?',
+                hint: 'Cari kue berwarna hitam yang berbungkus daun pisang!',
+                fact: 'Kue lompong adalah makanan tradisional Purworejo yang biasanya berisi kacang tanah manis dan beraroma harum daun pisang.',
+                decoId: 'deco-4',
+                choices: ['dawet', 'geblek', 'lompong']
+            },
+            {
+                id: 'dolalak',
+                name: 'Tari Dolalak',
+                riddle: 'Tarian khas Purworejo, penarinya berkostum seperti prajurit. Tari apakah itu?',
+                hint: 'Cari gambar penari yang memakai baju hitam dan topi pet!',
+                fact: 'Tari Dolalak adalah tarian khas Purworejo yang diiringi musik rebana dan kendang. Gerakannya lincah dan penuh semangat!',
+                decoId: 'deco-5',
+                choices: ['dolalak', 'bedug', 'clorot']
+            },
+            {
+                id: 'bedug',
+                name: 'Bedug Pendowo',
+                riddle: 'Bedug besar dari kayu jati di Masjid Agung Purworejo. Apa namanya, ya?',
+                hint: 'Cari gambar alat tabuh besar berbentuk tabung dari kayu jati!',
+                fact: 'Bedug Pendowo di Masjid Agung Darul Muttaqin Purworejo adalah salah satu bedug terbesar di dunia, dibuat dari satu batang pohon jati!',
+                decoId: 'deco-6',
+                choices: ['geblek', 'dolalak', 'bedug']
+            },
+            {
+                id: 'menghargai',
+                name: 'Saling Menghargai',
+                riddle: 'Temanmu membawa makanan daerah lain. Sikap apa yang sebaiknya kamu pilih?',
+                hint: 'Pilih gambar dua anak yang rukun dan saling menghargai!',
+                fact: 'Menghargai teman yang berbeda budaya membuat kita hidup rukun, damai, dan mempererat persatuan di sekolah.',
+                decoId: 'deco-7',
+                choices: ['menghargai', 'bhinneka', 'dolalak']
+            },
+            {
+                id: 'bhinneka',
+                name: 'Bhinneka Tunggal Ika',
+                riddle: 'Berbeda-beda tetapi tetap satu. Semboyan apakah itu?',
+                hint: 'Cari lambang perisai dengan pita bertuliskan semboyan bangsa!',
+                fact: 'Bhinneka Tunggal Ika adalah semboyan bangsa Indonesia yang mengajak kita selalu bersatu meskipun berbeda suku dan budaya!',
+                decoId: 'deco-8',
+                choices: ['bedug', 'menghargai', 'bhinneka']
+            }
+        ];
+
+        const CHOICE_LABELS = {
+            clorot: 'Clorot',
+            dawet: 'Dawet Ireng',
+            geblek: 'Geblek',
+            lompong: 'Kue Lompong',
+            dolalak: 'Tari Dolalak',
+            bedug: 'Bedug Pendowo',
+            menghargai: 'Saling Menghargai',
+            bhinneka: 'Bhinneka Tunggal Ika'
+        };
+
+        // ============================================================
+        // VARIABEL STATE PERMAINAN
+        // ============================================================
+        let currentLevel = 0;
+        let score = 0;
+        let soundEnabled = true;
+        let musicEnabled = true;
+        let attemptsOnLevel = 0;
+        let isDragging = false;
+        let draggedCard = null;
+        let startX = 0, startY = 0;
+
+        // ============================================================
+        // 2. WEB AUDIO API (SFX & BACKSOUND PIANO + BIOLA CERIA)
+        // ============================================================
+        let audioCtx = null;
+        let masterBgmGain = null;
+        let bgmInterval = null;
+        let bgmAudioEl = null;
+        let activeVoice = null;
+        let mouthTalkTimer = null;
+        let isSpeaking = false;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) {
+                    audioCtx = new AC();
+                    masterBgmGain = audioCtx.createGain();
+                    masterBgmGain.gain.value = 0.12;
+                    masterBgmGain.connect(audioCtx.destination);
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function setBgmDucking(duck) {
+            const ctx = getAudioCtx();
+            const targetVol = !musicEnabled ? 0 : (duck ? 0.04 : 0.12);
+            if (masterBgmGain && ctx) {
+                masterBgmGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.15);
+            }
+            if (bgmAudioEl) {
+                bgmAudioEl.volume = !musicEnabled ? 0 : (duck ? 0.08 : 0.25);
+            }
+        }
+
+        function startBacksound() {
+            if (AUDIO.backsound && AUDIO.backsound.trim() !== "") {
+                if (!bgmAudioEl) {
+                    bgmAudioEl = new Audio(AUDIO.backsound);
+                    bgmAudioEl.loop = true;
+                    bgmAudioEl.volume = musicEnabled ? 0.25 : 0;
+                }
+                bgmAudioEl.play().catch(() => {});
+                return;
+            }
+            const ctx = getAudioCtx();
+            if (!ctx || bgmInterval) return;
+
+            // Aransemen Ceria: Tangga nada C Mayor & F Mayor - G Mayor
+            // Melodi riang bernuansa marimba/piano + Akord + Bass + Perkusi ringan
+            const C = 261.63, D = 293.66, E = 329.63, F = 349.23, G = 392.00, A = 440.00, B = 493.88;
+            const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00;
+
+            const melody = [
+                C5, E5, G5, E5,  F5, A5, G5, 0,
+                E5, D5, C5, D5,  E5, C5, G,  0,
+                C5, E5, G5, A5,  G5, E5, F5, D5,
+                E5, D5, C5, G,   C5, 0,  C5, 0
+            ];
+
+            const bassLine = [
+                C, 0, G/2, 0,    F/2, 0, C, 0,
+                G/2, 0, D/2, 0,  C, 0, G/2, 0,
+                C, 0, G/2, 0,    F/2, 0, D, 0,
+                G/2, 0, G/2, 0,  C, 0, C, 0
+            ];
+
+            const chords = [
+                [C, E, G], null, [C, E, G], null,
+                [F, A, C5], null, [C, E, G], null,
+                [G, B, D5], null, [F, A, C5], null,
+                [C, E, G], null, [G, B, D5], null
+            ];
+
+            let step = 0;
+            const playPluck = (freq, start, dur, vol, type = 'triangle') => {
+                if (!freq) return;
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, start);
+                g.gain.setValueAtTime(0.001, start);
+                g.gain.linearRampToValueAtTime(vol, start + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+                osc.connect(g);
+                g.connect(masterBgmGain);
+                osc.start(start);
+                osc.stop(start + dur + 0.02);
+            };
+
+            const playShaker = (start, vol) => {
+                const bufSize = Math.floor(ctx.sampleRate * 0.035);
+                const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let j = 0; j < bufSize; j++) {
+                    data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufSize * 0.25));
+                }
+                const src = ctx.createBufferSource();
+                src.buffer = buf;
+                const hp = ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.value = 5000;
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(vol, start);
+                src.connect(hp);
+                hp.connect(g);
+                g.connect(masterBgmGain);
+                src.start(start);
+            };
+
+            bgmInterval = setInterval(() => {
+                if (!musicEnabled || !audioCtx || audioCtx.state !== 'running') return;
+                const now = ctx.currentTime;
+                const i = step % melody.length;
+
+                // 1. Melodi utama (Xylophone/Piano ceria)
+                const mFreq = melody[i];
+                if (mFreq > 0) {
+                    playPluck(mFreq, now, 0.22, 0.38, 'triangle');
+                    playPluck(mFreq * 2, now, 0.10, 0.08, 'sine'); // efek kilau/ting!
+                }
+
+                // 2. Bass hangat
+                const bFreq = bassLine[i];
+                if (bFreq > 0) {
+                    playPluck(bFreq, now, 0.28, 0.32, 'sine');
+                }
+
+                // 3. Akord staccato pengiring tiap 2 ketuk
+                const chord = chords[i % chords.length];
+                if (chord && i % 2 === 0) {
+                    chord.forEach(cf => playPluck(cf, now, 0.16, 0.09, 'triangle'));
+                }
+
+                // 4. Ritme shaker/marakas lembut biar makin hidup
+                if (i % 2 === 1) {
+                    playShaker(now, 0.06);
+                }
+
+                step++;
+            }, 210); // Tempo ceria (~142 BPM eighth notes)
+        }
+
+        function playTone(freq, type, duration, vol = 0.18, startDelay = 0, freqEnd = null) {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime + startDelay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (freqEnd !== null) {
+                osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+            }
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        function playSfx(name) {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+
+            switch (name) {
+                case 'click':
+                    playTone(620, 'sine', 0.08, 0.15, 0, 760);
+                    break;
+                case 'pickup':
+                    playTone(340, 'triangle', 0.1, 0.16, 0, 520);
+                    break;
+                case 'drop':
+                    playTone(420, 'triangle', 0.09, 0.14, 0, 260);
+                    break;
+                case 'chew':
+                    playTone(180, 'triangle', 0.08, 0.14, 0, 110);
+                    playTone(210, 'triangle', 0.08, 0.14, 0.14, 120);
+                    playTone(190, 'triangle', 0.08, 0.14, 0.28, 100);
+                    break;
+                case 'drink':
+                    playTone(320, 'sine', 0.12, 0.15, 0, 580);
+                    playTone(360, 'sine', 0.12, 0.15, 0.15, 640);
+                    break;
+                case 'correct': // denting naik
+                    playTone(523.25, 'sine', 0.18, 0.2, 0);
+                    playTone(659.25, 'sine', 0.18, 0.2, 0.1);
+                    playTone(783.99, 'sine', 0.22, 0.22, 0.2);
+                    playTone(1046.5, 'triangle', 0.4, 0.22, 0.3);
+                    break;
+                case 'wrong': // nada turun lembut
+                    playTone(310, 'sine', 0.22, 0.18, 0, 240);
+                    playTone(230, 'sine', 0.3, 0.18, 0.18, 175);
+                    break;
+                case 'star':
+                    playTone(880, 'sine', 0.14, 0.16, 0, 1320);
+                    playTone(1174, 'sine', 0.22, 0.18, 0.08, 1568);
+                    break;
+                case 'confetti':
+                    for (let i = 0; i < 6; i++) {
+                        playTone(600 + i * 160, 'triangle', 0.09, 0.1, i * 0.045);
+                    }
+                    break;
+                case 'level':
+                    playTone(440, 'triangle', 0.14, 0.18, 0);
+                    playTone(554.37, 'triangle', 0.14, 0.18, 0.1);
+                    playTone(659.25, 'triangle', 0.28, 0.2, 0.2);
+                    break;
+                case 'applause':
+                    // Tepuk tangan sintetis memakai white noise bursts
+                    for (let i = 0; i < 16; i++) {
+                        const t = ctx.currentTime + i * 0.075;
+                        const bufSize = Math.floor(ctx.sampleRate * 0.06);
+                        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+                        const data = buf.getChannelData(0);
+                        for (let j = 0; j < bufSize; j++) {
+                            data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufSize * 0.35));
+                        }
+                        const src = ctx.createBufferSource();
+                        src.buffer = buf;
+                        const filter = ctx.createBiquadFilter();
+                        filter.type = 'bandpass';
+                        filter.frequency.value = 1100 + Math.random() * 900;
+                        const g = ctx.createGain();
+                        g.gain.setValueAtTime(0.12, t);
+                        src.connect(filter);
+                        filter.connect(g);
+                        g.connect(ctx.destination);
+                        src.start(t);
+                    }
+                    break;
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSfx('click');
+        }
+
+        function toggleMusic() {
+            musicEnabled = !musicEnabled;
+            document.getElementById('music-icon').textContent = musicEnabled ? '🎵' : '🔕';
+            setBgmDucking(isSpeaking);
+            if (musicEnabled) startBacksound();
+        }
+
+        // ============================================================
+        // 3. PEMUTAR SUARA REKAMAN MP3 + ANIMASI MULUT BERBICARA
+        // ============================================================
+        function stopVoice() {
+            if (activeVoice) {
+                try {
+                    activeVoice.pause();
+                    activeVoice.currentTime = 0;
+                } catch (e) {}
+                activeVoice = null;
+            }
+            if (mouthTalkTimer) {
+                clearInterval(mouthTalkTimer);
+                mouthTalkTimer = null;
+            }
+            isSpeaking = false;
+            setBgmDucking(false);
+        }
+
+        function animateMouthTalking(isBoy = true) {
+            if (mouthTalkTimer) clearInterval(mouthTalkTimer);
+            if (!isBoy) return;
+            const mouth = document.getElementById('student-mouth');
+            let open = false;
+            mouthTalkTimer = setInterval(() => {
+                open = !open;
+                mouth.setAttribute('d', open ? 'M96,74 Q110,92 124,74' : 'M98,76 Q110,83 122,76');
+            }, 160);
+        }
+
+        function playVoice(key, isBoy = false, onDone) {
+            stopVoice();
+            const src = AUDIO[key];
+            if (!src || src.trim() === "") {
+                // Jika file MP3 belum diisi, game tetap berjalan tanpa error
+                return;
+            }
+            try {
+                const audio = new Audio(src);
+                activeVoice = audio;
+                isSpeaking = true;
+                setBgmDucking(true);
+                if (isBoy) animateMouthTalking(true);
+
+                audio.onended = () => {
+                    if (activeVoice === audio) { stopVoice(); if (onDone) onDone(); }
+                };
+                audio.onerror = () => {
+                    if (activeVoice === audio) stopVoice();
+                };
+                audio.play().catch(() => {
+                    if (activeVoice === audio) stopVoice();
+                });
+            } catch (e) {
+                stopVoice();
+            }
+        }
+
+        function repeatQuestion() {
+            playSfx('click');
+            playVoice('soal' + (currentLevel + 1), false);
+        }
+
+        // ============================================================
+        // EKSPRESI KARAKTER ANAK SD (NETRAL, PENASARAN, SENANG, KECEWA, MENGUNYAH)
+        // ============================================================
+        function setExpression(expr) {
+            const svg = document.getElementById('student-svg');
+            const mouth = document.getElementById('student-mouth');
+            const browL = document.getElementById('brow-left');
+            const browR = document.getElementById('brow-right');
+
+            svg.classList.remove('char-idle', 'char-happy', 'char-sad', 'char-chew');
+
+            if (expr === 'neutral') {
+                svg.classList.add('char-idle');
+                mouth.setAttribute('d', 'M98,76 Q110,85 122,76');
+                browL.setAttribute('d', 'M84,47 Q92,43 100,47');
+                browR.setAttribute('d', 'M120,47 Q128,43 136,47');
+                resetPupils();
+            } else if (expr === 'curious') {
+                svg.classList.add('char-idle');
+                mouth.setAttribute('d', 'M105,78 Q110,84 115,78');
+                browL.setAttribute('d', 'M84,43 Q92,38 100,43');
+                browR.setAttribute('d', 'M120,46 Q128,44 136,46');
+            } else if (expr === 'chew') {
+                svg.classList.add('char-chew');
+                mouth.setAttribute('d', 'M98,76 Q110,88 122,76');
+                browL.setAttribute('d', 'M84,44 Q92,40 100,44');
+                browR.setAttribute('d', 'M120,44 Q128,40 136,44');
+            } else if (expr === 'happy') {
+                svg.classList.add('char-happy');
+                mouth.setAttribute('d', 'M92,74 Q110,94 128,74');
+                browL.setAttribute('d', 'M84,43 Q92,38 100,43');
+                browR.setAttribute('d', 'M120,43 Q128,38 136,43');
+            } else if (expr === 'sad') {
+                svg.classList.add('char-sad');
+                mouth.setAttribute('d', 'M98,84 Q110,73 122,84');
+                browL.setAttribute('d', 'M84,48 Q92,46 100,43');
+                browR.setAttribute('d', 'M120,43 Q128,46 136,48');
+            }
+        }
+
+        function resetPupils() {
+            document.getElementById('pupil-left').setAttribute('cx', 92);
+            document.getElementById('pupil-left').setAttribute('cy', 57);
+            document.getElementById('pupil-right').setAttribute('cx', 128);
+            document.getElementById('pupil-right').setAttribute('cy', 57);
+        }
+
+        function lookAtPoint(clientX, clientY) {
+            const svg = document.getElementById('student-svg');
+            const rect = svg.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height * 0.25;
+            const dx = Math.max(-2.5, Math.min(2.5, (clientX - centerX) / 50));
+            const dy = Math.max(-2.5, Math.min(2.5, (clientY - centerY) / 50));
+
+            document.getElementById('pupil-left').setAttribute('cx', 92 + dx);
+            document.getElementById('pupil-left').setAttribute('cy', 57 + dy);
+            document.getElementById('pupil-right').setAttribute('cx', 128 + dx);
+            document.getElementById('pupil-right').setAttribute('cy', 57 + dy);
+        }
+
+        // ============================================================
+        // EFEK KONFETI SAAT JAWABAN BENAR
+        // ============================================================
+        function spawnConfetti() {
+            const colors = ['#FFD54F', '#E53935', '#43A047', '#FFFFFF', '#FF7043'];
+            for (let i = 0; i < 36; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.width = (8 + Math.random() * 8) + 'px';
+                el.style.height = (8 + Math.random() * 8) + 'px';
+                el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                el.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 3200);
+            }
+        }
+
+        // ============================================================
+        // LOGIKA PERMAINAN & DRAG-AND-DROP (MOUSE + TOUCH)
+        // ============================================================
+        function startGame() {
+            getAudioCtx();
+            playSfx('click');
+            startBacksound();
+            document.getElementById('start-screen').classList.add('hidden');
+            currentLevel = 0;
+            score = 0;
+            resetDecorations();
+            loadLevel();
+        }
+
+        function restartGame() {
+            playSfx('click');
+            document.getElementById('result-screen').classList.add('hidden');
+            startGame();
+        }
+
+        function resetDecorations() {
+            for (let i = 1; i <= 8; i++) {
+                const el = document.getElementById('deco-' + i);
+                if (el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('deco-pop');
+                }
+            }
+            document.getElementById('hud-deco').textContent = '0';
+        }
+
+        function loadLevel() {
+            const lvl = LEVELS[currentLevel];
+            attemptsOnLevel = 0;
+            document.getElementById('hud-level').textContent = currentLevel + 1;
+            document.getElementById('hud-score').textContent = score;
+            document.getElementById('riddle-text').textContent = lvl.riddle;
+            document.getElementById('hint-toast').classList.add('hidden');
+            setExpression('neutral');
+
+            // Level 1: sapaan pembuka dulu, baru soal
+            if (currentLevel === 0) playVoice('buka', false, () => playVoice('soal1', false));
+            else playVoice('soal' + (currentLevel + 1), false);
+
+            const container = document.getElementById('choices-container');
+            container.innerHTML = '';
+
+            // Acak urutan 3 pilihan
+            const shuffled = [...lvl.choices].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(choiceId => {
+                const card = document.createElement('div');
+                card.className = 'choice-card bg-amber-50 border-4 border-amber-900 rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-between shadow-lg hover:bg-amber-100';
+                card.dataset.choice = choiceId;
+                card.innerHTML = `
+                    <div class="w-16 h-16 sm:w-22 sm:h-22 md:w-24 md:h-24 pointer-events-none flex items-center justify-center">
+                        ${SVG_ASSETS[choiceId]}
+                    </div>
+                    <span class="text-xs sm:text-sm md:text-base font-bold text-amber-950 text-center leading-tight mt-1 pointer-events-none">
+                        ${CHOICE_LABELS[choiceId]}
+                    </span>
+                `;
+                attachDragEvents(card);
+                container.appendChild(card);
+            });
+        }
+
+        function attachDragEvents(card) {
+            card.addEventListener('pointerdown', (e) => {
+                if (isDragging) return;
+                isDragging = true;
+                draggedCard = card;
+                card.setPointerCapture(e.pointerId);
+                card.classList.remove('returning');
+                card.classList.add('dragging');
+                startX = e.clientX;
+                startY = e.clientY;
+                playSfx('pickup');
+                setExpression('curious');
+            });
+
+            card.addEventListener('pointermove', (e) => {
+                if (!isDragging || draggedCard !== card) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                card.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
+                lookAtPoint(e.clientX, e.clientY);
+
+                const dropzone = document.getElementById('character-dropzone');
+                if (isOverDropzone(e.clientX, e.clientY, dropzone)) {
+                    dropzone.classList.add('drop-highlight');
+                } else {
+                    dropzone.classList.remove('drop-highlight');
+                }
+            });
+
+            const endDrag = (e) => {
+                if (!isDragging || draggedCard !== card) return;
+                isDragging = false;
+                draggedCard = null;
+                card.classList.remove('dragging');
+                const dropzone = document.getElementById('character-dropzone');
+                dropzone.classList.remove('drop-highlight');
+                playSfx('drop');
+
+                if (isOverDropzone(e.clientX, e.clientY, dropzone)) {
+                    checkAnswer(card.dataset.choice, card);
+                } else {
+                    returnCard(card);
+                    setExpression('neutral');
+                }
+            };
+
+            card.addEventListener('pointerup', endDrag);
+            card.addEventListener('pointercancel', endDrag);
+        }
+
+        function isOverDropzone(x, y, el) {
+            const rect = el.getBoundingClientRect();
+            const pad = 24;
+            return (
+                x >= rect.left - pad &&
+                x <= rect.right + pad &&
+                y >= rect.top - pad &&
+                y <= rect.bottom + pad
+            );
+        }
+
+        function returnCard(card) {
+            card.classList.add('returning');
+            card.style.transform = 'translate(0px, 0px) scale(1)';
+        }
+
+        function checkAnswer(choiceId, card) {
+            const lvl = LEVELS[currentLevel];
+            if (choiceId === lvl.id) {
+                // JAWABAN BENAR
+                if (currentLevel === 1) {
+                    playSfx('drink');
+                    setExpression('chew');
+                } else if (currentLevel <= 3) {
+                    playSfx('chew');
+                    setExpression('chew');
+                } else {
+                    setExpression('happy');
+                }
+
+                // Tentukan suara tokoh anak laki-laki
+                if (currentLevel <= 3) {
+                    playVoice('enak' + (currentLevel + 1), true);
+                } else if (currentLevel <= 5) {
+                    playVoice('benar1', true);
+                } else {
+                    playVoice('benar2', true);
+                }
+
+                setTimeout(() => {
+                    playSfx('correct');
+                    playSfx('star');
+                    playSfx('confetti');
+                    setExpression('happy');
+                    spawnConfetti();
+                }, currentLevel <= 3 ? 420 : 80);
+
+                returnCard(card);
+
+                const points = attemptsOnLevel === 0 ? 10 : 5;
+                score += points;
+                document.getElementById('hud-score').textContent = score;
+
+                // Tambah 1 hiasan di panggung pesta
+                const deco = document.getElementById(lvl.decoId);
+                if (deco) {
+                    deco.classList.remove('hidden');
+                    deco.classList.add('deco-pop');
+                }
+                document.getElementById('hud-deco').textContent = currentLevel + 1;
+
+                // Tampilkan modal fakta singkat
+                setTimeout(() => {
+                    document.getElementById('fact-icon').innerHTML = SVG_ASSETS[lvl.id];
+                    document.getElementById('fact-title').textContent = lvl.name;
+                    document.getElementById('fact-text').textContent = lvl.fact;
+                    document.getElementById('fact-modal').classList.remove('hidden');
+                }, 900);
+            } else {
+                // JAWABAN SALAH
+                attemptsOnLevel++;
+                playSfx('wrong');
+                playVoice(attemptsOnLevel === 1 ? 'salah1' : 'salah2', true);
+                setExpression('sad');
+                returnCard(card);
+
+                const hint = document.getElementById('hint-toast');
+                hint.textContent = '💡 ' + lvl.hint;
+                hint.classList.remove('hidden');
+                setTimeout(() => {
+                    setExpression('neutral');
+                }, 1200);
+            }
+        }
+
+        function nextLevel() {
+            playSfx('level');
+            document.getElementById('fact-modal').classList.add('hidden');
+            currentLevel++;
+            if (currentLevel >= LEVELS.length) {
+                playVoice('tutup', false);
+                playSfx('applause');
+                playSfx('confetti');
+                spawnConfetti();
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('result-screen').classList.remove('hidden');
+            } else {
+                loadLevel();
+            }
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function () {
+            document.getElementById('hud-level').textContent = '1';
+        };
+    </script>
+</body>
+</html>
